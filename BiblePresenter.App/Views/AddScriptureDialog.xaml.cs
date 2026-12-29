@@ -28,6 +28,10 @@ public partial class AddScriptureDialog : Window
         Title = $"Add Scripture ({_translation.Abbreviation})";
 
         BrowseBookList.ItemsSource = BookTable.Instance.Books;
+
+        // The Browse radio is checked before BrowsePanel is parsed, so its Checked handler returned early.
+        // Apply the starting mode now that every named element exists (Browse is the default).
+        FindByMode_Changed(this, new RoutedEventArgs());
     }
 
     private void TranslationBox_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)

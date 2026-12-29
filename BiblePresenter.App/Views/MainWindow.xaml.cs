@@ -101,6 +101,58 @@ public partial class MainWindow : Window
         }
     }
 
+    // Arrow keys step the live item's slides (identical to the Prev/Next buttons), so an operator does not
+    // have to mouse over to the rail for every verse. Up/Down keep moving through a list when one has focus;
+    // Left/Right always step, except inside a text field or a drop-down where they edit or pick values.
+    private void Window_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (Keyboard.Modifiers != ModifierKeys.None)
+            return;
+
+        var focused = Keyboard.FocusedElement as DependencyObject;
+        if (focused is System.Windows.Controls.Primitives.TextBoxBase or System.Windows.Controls.ComboBox or PasswordBox)
+            return;
+        if (FindAncestor<System.Windows.Controls.Primitives.TextBoxBase>(focused) is not null ||
+            FindAncestor<System.Windows.Controls.ComboBox>(focused) is not null)
+            return;
+
+        var inList = FindAncestor<System.Windows.Controls.ListBox>(focused) is not null;
+        switch (e.Key)
+        {
+            case Key.Left:
+                _viewModel.PrevVerseCommand.Execute(null);
+                e.Handled = true;
+                break;
+            case Key.Right:
+                _viewModel.NextVerseCommand.Execute(null);
+                e.Handled = true;
+                break;
+            case Key.Up when !inList:
+                _viewModel.PrevVerseCommand.Execute(null);
+                e.Handled = true;
+                break;
+            case Key.Down when !inList:
+                _viewModel.NextVerseCommand.Execute(null);
+                e.Handled = true;
+                break;
+        }
+    }
+
+    private static T? FindAncestor<T>(DependencyObject? node) where T : DependencyObject
+    {
+        while (node is not null)
+        {
+            if (node is T match)
+                return match;
+
+            node = node is Visual or System.Windows.Media.Media3D.Visual3D
+                ? VisualTreeHelper.GetParent(node)
+                : LogicalTreeHelper.GetParent(node);
+        }
+
+        return null;
+    }
+
     private void SearchBox_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
     {
         if (e.Key != Key.Enter)

@@ -1,10 +1,8 @@
-using System.IO;
 using System.Windows;
 using System.Windows.Input;
 using BiblePresenter.App.Models;
 using BiblePresenter.App.Services;
 using MessageBox = System.Windows.MessageBox;
-using OpenFileDialog = Microsoft.Win32.OpenFileDialog;
 
 namespace BiblePresenter.App.Views;
 
@@ -32,14 +30,35 @@ public partial class SongPickerDialog : Window
     private void ApplyFilter()
     {
         var filter = FilterBox.Text;
-        var filtered = string.IsNullOrWhiteSpace(filter)
-            ? _allSongs
-            : _allSongs.Where(s => s.Title.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToList();
+        List<(string Title, string FilePath)> filtered;
+        if (string.IsNullOrWhiteSpace(filter))
+        {
+            filtered = _allSongs;
+        }
+        else if (LyricsModeRadio.IsChecked == true)
+        {
+            var matches = _songLibrary.Search(filter, byLyrics: true)
+                .Select(r => r.Title)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            filtered = _allSongs.Where(s => matches.Contains(s.Title)).ToList();
+        }
+        else
+        {
+            filtered = _allSongs.Where(s => s.Title.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToList();
+        }
 
         SongsList.ItemsSource = filtered.Select(s => s.Title).ToList();
     }
 
     private void FilterBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e) => ApplyFilter();
+
+    private void Mode_Changed(object sender, RoutedEventArgs e)
+    {
+        if (FilterBox is null)
+            return; // fires once during InitializeComponent, before the named elements exist yet
+
+        ApplyFilter();
+    }
 
     private void SongsList_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
@@ -65,24 +84,6 @@ public partial class SongPickerDialog : Window
             DialogResult = true;
         }
         catch (BibleImportException ex)
-        {
-            MessageBox.Show(ex.Message, "Import failed", MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
-    }
-
-    private void Browse_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new OpenFileDialog { Filter = "Song files|*.*", Title = "Import Song into Library" };
-        if (dialog.ShowDialog() != true)
-            return;
-
-        try
-        {
-            _songLibrary.AddExternalFile(dialog.FileName);
-            RefreshList();
-            FilterBox.Clear();
-        }
-        catch (IOException ex)
         {
             MessageBox.Show(ex.Message, "Import failed", MessageBoxButton.OK, MessageBoxImage.Warning);
         }

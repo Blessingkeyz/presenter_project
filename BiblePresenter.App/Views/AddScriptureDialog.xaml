@@ -23,9 +23,9 @@
             <!-- Type a reference/keyword, or tap through Book -> Chapter -> Verse with no typing at all. -->
             <Border Style="{StaticResource Pill}" HorizontalAlignment="Left">
                 <StackPanel Orientation="Horizontal">
-                    <RadioButton x:Name="SearchModeRadio" Content="Search" Style="{StaticResource SegmentToggle}" GroupName="AddScriptureFindBy"
-                                 IsChecked="True" Checked="FindByMode_Changed" />
                     <RadioButton x:Name="BrowseModeRadio" Content="Browse" Style="{StaticResource SegmentToggle}" GroupName="AddScriptureFindBy"
+                                 IsChecked="True" Checked="FindByMode_Changed" />
+                    <RadioButton x:Name="SearchModeRadio" Content="Search" Style="{StaticResource SegmentToggle}" GroupName="AddScriptureFindBy"
                                  Checked="FindByMode_Changed" />
                 </StackPanel>
             </Border>

@@ -5,7 +5,8 @@
         xmlns:local="clr-namespace:BiblePresenter.App.Views"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="Beacon Worship" Icon="pack://application:,,,/BiblePresenter.App;component/Resources/AppIcon32.png" Height="700" Width="1180" MinWidth="980" MinHeight="560"
-        Style="{StaticResource AppWindowFrame}" WindowStartupLocation="CenterScreen">
+        Style="{StaticResource AppWindowFrame}" WindowStartupLocation="CenterScreen"
+        PreviewKeyDown="Window_PreviewKeyDown">
     <!-- The header row doubles as the title bar: no separate native caption, so the window controls live beside Settings. -->
     <shell:WindowChrome.WindowChrome>
         <shell:WindowChrome CaptionHeight="63" ResizeBorderThickness="6" GlassFrameThickness="0"

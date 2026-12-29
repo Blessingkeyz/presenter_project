@@ -9,12 +9,19 @@
     </Window.Resources>
 
     <DockPanel Margin="20">
-        <TextBlock DockPanel.Dock="Top" Text="Filter by title:" Style="{StaticResource EditorLabel}" />
+        <Border DockPanel.Dock="Top" Style="{StaticResource Pill}" HorizontalAlignment="Left" Margin="0,0,0,12">
+            <StackPanel Orientation="Horizontal">
+                <RadioButton x:Name="TitleModeRadio" Content="By Title" Style="{StaticResource SegmentToggle}" GroupName="SongPickerBy"
+                             IsChecked="True" Checked="Mode_Changed" />
+                <RadioButton x:Name="LyricsModeRadio" Content="By Lyrics" Style="{StaticResource SegmentToggle}" GroupName="SongPickerBy"
+                             Checked="Mode_Changed" />
+            </StackPanel>
+        </Border>
+        <TextBlock DockPanel.Dock="Top" Text="Filter:" Style="{StaticResource EditorLabel}" />
         <TextBox x:Name="FilterBox" DockPanel.Dock="Top" FontSize="16" Margin="0,0,0,14" VerticalContentAlignment="Center"
                  TextChanged="FilterBox_TextChanged" />
 
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
-            <Button Content="Browse for file..." Click="Browse_Click" HorizontalAlignment="Left" />
             <Button Content="Cancel" Click="Cancel_Click" />
             <Button Content="Add" Style="{StaticResource AccentButton}" Click="Add_Click" x:Name="AddButton" IsEnabled="False" Margin="8,0,0,0" />
         </StackPanel>
