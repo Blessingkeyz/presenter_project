@@ -42,27 +42,34 @@ public partial class App : System.Windows.Application
         // however long a few thousand files take to read.
         await Task.Run(() => songLibrary.WarmUp());
 
-        // First run only: the bundled KJV.xml is a full Bible (~31,000 verses) - parsing and re-saving it
-        // as the cached translation is the one piece of startup work big enough to notice, so it's done
-        // here, off the UI thread, before MainViewModel exists. Every run after the first just reads the
-        // small cached JSON instead, which MainViewModel's own constructor already does fast on the UI
-        // thread. If this fails for any reason, MainViewModel.TryImportBundledDefaultBible() retries the
-        // same import synchronously as a fallback, so first run still gets a Bible either way.
+        // First run: import every bundled Bible under Resources/Bibles (full Bibles, ~31,000 verses
+        // each - parsing and re-saving them is the one piece of startup work big enough to notice, so
+        // it's done here, off the UI thread, before MainViewModel exists). Every run after that just
+        // reads the small cached JSON instead, which MainViewModel's own constructor already does fast
+        // on the UI thread. If this fails for any reason, MainViewModel.TryImportBundledDefaultBible()
+        // retries the same import synchronously as a fallback, so first run still gets a Bible either way.
         await Task.Run(() =>
         {
-            if (translationStore.LoadAll().Count > 0)
+            var biblesDir = Path.Combine(AppContext.BaseDirectory, "Resources", "Bibles");
+            if (!Directory.Exists(biblesDir))
                 return;
 
-            var bundledPath = Path.Combine(AppContext.BaseDirectory, "Resources", "KJV.xml");
-            if (!File.Exists(bundledPath))
-                return;
+            var existingNames = new HashSet<string>(translationStore.LoadAll().Select(t => t.Name), StringComparer.OrdinalIgnoreCase);
+            foreach (var bundledPath in Directory.EnumerateFiles(biblesDir).OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
+            {
+                var name = Path.GetFileNameWithoutExtension(bundledPath);
+                if (existingNames.Contains(name))
+                    continue;
 
-            try
-            {
-                translationStore.Save(importService.Import(bundledPath));
-            }
-            catch (BibleImportException)
-            {
+                try
+                {
+                    var translation = importService.Import(bundledPath);
+                    translationStore.Save(translation);
+                    existingNames.Add(translation.Name);
+                }
+                catch (Exception ex) when (ex is BibleImportException or IOException or UnauthorizedAccessException)
+                {
+                }
             }
         });
 

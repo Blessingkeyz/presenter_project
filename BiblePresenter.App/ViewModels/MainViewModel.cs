@@ -118,6 +118,9 @@ public sealed class MainViewModel : ObservableObject
         {
             if (SetProperty(ref _isSongSearch, value))
             {
+                // Selecting Bible always starts in Browse, the default Bible view.
+                if (!value)
+                    IsBrowsingScripture = true;
                 RunSearch();
                 RaisePropertyChanged(nameof(ShowTextSearchResults));
                 RaisePropertyChanged(nameof(ShowScriptureBrowse));
@@ -139,7 +142,8 @@ public sealed class MainViewModel : ObservableObject
 
     // ---- Scripture browse (book -> chapter -> verse, no typing - for anyone who'd rather tap than search) ----
 
-    private bool _isBrowsingScripture;
+    // Browse (book -> chapter -> verse) is the default when the Bible option is selected; Search is the other tab.
+    private bool _isBrowsingScripture = true;
     public bool IsBrowsingScripture
     {
         get => _isBrowsingScripture;
@@ -575,7 +579,7 @@ public sealed class MainViewModel : ObservableObject
         SelectedScreen = _monitorService.GetProjectorScreen();
 
         if (Translations.Count > 0)
-            SelectedTranslation = Translations[0];
+            SelectedTranslation = Translations.FirstOrDefault(t => t.Name.Equals("KJV", StringComparison.OrdinalIgnoreCase)) ?? Translations[0];
 
         foreach (var s in _setStore.LoadAll())
             Sets.Add(s);
@@ -588,17 +592,18 @@ public sealed class MainViewModel : ObservableObject
         SongResults.Clear();
         _lastSearchResult = null;
 
-        if (string.IsNullOrWhiteSpace(SearchText))
-            return;
-
         if (IsSongSearch)
         {
-            foreach (var song in _songLibrary.Search(SearchText, SearchSongsByLyrics))
+            // Empty search box shows the whole library on the left; typing narrows it to matches.
+            var songs = string.IsNullOrWhiteSpace(SearchText)
+                ? _songLibrary.ListSongs().Select(s => new SongSearchResult { Title = s.Title, FilePath = s.FilePath })
+                : _songLibrary.Search(SearchText, SearchSongsByLyrics);
+            foreach (var song in songs)
                 SongResults.Add(song);
             return;
         }
 
-        if (SelectedTranslation is null)
+        if (string.IsNullOrWhiteSpace(SearchText) || SelectedTranslation is null)
             return;
 
         var result = _searchIndex.Search(SearchText);
@@ -609,7 +614,7 @@ public sealed class MainViewModel : ObservableObject
 
     private void ImportBible()
     {
-        var dialog = new OpenFileDialog { Filter = "Bible XML files (*.xml)|*.xml", Title = "Import Bible XML" };
+        var dialog = new OpenFileDialog { Filter = "Bible files (*.xml;*.xmm)|*.xml;*.xmm|All files (*.*)|*.*", Title = "Import Bible" };
         if (dialog.ShowDialog() != true)
             return;
 
@@ -632,12 +637,19 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
-    /// <summary>Imports the bundled Resources/KJV.xml (shipped next to the .exe) on first run, so there's a Bible to search out of the box.</summary>
+    /// <summary>Imports a bundled Bible from Resources/Bibles (shipped next to the .exe) on first run, so there's a Bible to search out of the box.</summary>
     private Translation? TryImportBundledDefaultBible()
     {
-        var bundledPath = Path.Combine(AppContext.BaseDirectory, "Resources", "KJV.xml");
+        var biblesDir = Path.Combine(AppContext.BaseDirectory, "Resources", "Bibles");
+        var bundledPath = Path.Combine(biblesDir, "KJV");
         if (!File.Exists(bundledPath))
-            return null;
+        {
+            if (!Directory.Exists(biblesDir))
+                return null;
+            bundledPath = Directory.EnumerateFiles(biblesDir).OrderBy(p => p, StringComparer.OrdinalIgnoreCase).FirstOrDefault();
+            if (bundledPath is null)
+                return null;
+        }
 
         try
         {
@@ -652,9 +664,9 @@ public sealed class MainViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Scripture's translation abbreviation, formatted to render right after the reference on the same line but
-    /// at its own (usually smaller) size - e.g. "Genesis 4:8" + " (KJV)" - via OutlinedTextBlock.SecondaryText,
-    /// rather than baking it into one string at one size.
+    /// A translation abbreviation or song author, formatted to render right after the title on the same line but
+    /// at its own (usually smaller) size - e.g. "Genesis 4:8" + " (KJV)", "Amazing Grace" + " (John Newton)" -
+    /// via OutlinedTextBlock.SecondaryText, rather than baking it into one string at one size.
     /// </summary>
     private static string TranslationSuffix(string? abbreviation) =>
         string.IsNullOrEmpty(abbreviation) ? "" : $" ({abbreviation})";
@@ -802,8 +814,8 @@ public sealed class MainViewModel : ObservableObject
         else
         {
             Output.TopText = item.Title;
-            Output.TopSecondaryText = "";
-            Output.BottomText = item.Subtitle;
+            Output.TopSecondaryText = TranslationSuffix(item.Subtitle);
+            Output.BottomText = "";
         }
         Output.BodyText = _activeSlides[0];
         ApplyStyle(item.Type == SetItemType.Scripture ? _scriptureStyle : _songStyle, item.Type == SetItemType.Scripture ? SetItemType.Scripture : SetItemType.Song);
@@ -968,7 +980,11 @@ public sealed class MainViewModel : ObservableObject
         target.SubtitleFontSize = style.SubtitleFontSize;
         target.IsBold = style.Bold;
         target.IsItalic = style.Italic;
+        target.TitleIsItalic = style.TitleItalic;
+        target.SubtitleIsItalic = style.SubtitleItalic;
         target.IsUnderline = style.Underline;
+        // OpenSong puts a song's title at the bottom; a Scripture reference stays at the top.
+        target.TitleAtBottom = type != SetItemType.Scripture;
         target.TextColor = style.TextColor;
         target.BorderEnabled = style.BorderEnabled;
         target.BorderColor = style.BorderColor;
@@ -1019,8 +1035,8 @@ public sealed class MainViewModel : ObservableObject
         else
         {
             Preview.TopText = item.Title;
-            Preview.TopSecondaryText = "";
-            Preview.BottomText = item.Subtitle;
+            Preview.TopSecondaryText = TranslationSuffix(item.Subtitle);
+            Preview.BottomText = "";
         }
         var previewSlides = PresentationSlides(item);
         Preview.BodyText = previewSlides.Count > 0 ? previewSlides[0] : "";

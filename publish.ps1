@@ -23,7 +23,7 @@ dotnet publish $project -c Release -r win-x64 --self-contained true `
 if ($LASTEXITCODE -ne 0) { throw "Publish failed." }
 
 # The app reads these from the Resources folder beside the exe; a package without them is incomplete.
-foreach ($required in @("BiblePresenter.App.exe", "Resources\KJV.xml", "Resources\Scripture.jpg")) {
+foreach ($required in @("BiblePresenter.App.exe", "Resources\Bibles\KJV", "Resources\Scripture.jpg")) {
     if (-not (Test-Path (Join-Path $folder $required))) { throw "Missing from the package: $required" }
 }
 

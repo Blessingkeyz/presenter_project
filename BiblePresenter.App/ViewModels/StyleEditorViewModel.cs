@@ -27,6 +27,14 @@ public sealed class StyleEditorViewModel : ObservableObject
     private bool _underline;
     public bool Underline { get => _underline; set => SetProperty(ref _underline, value); }
 
+    private bool _titleItalic;
+    /// <summary>Italic for the title/reference line.</summary>
+    public bool TitleItalic { get => _titleItalic; set => SetProperty(ref _titleItalic, value); }
+
+    private bool _subtitleItalic;
+    /// <summary>Italic for the subtitle/translation line.</summary>
+    public bool SubtitleItalic { get => _subtitleItalic; set => SetProperty(ref _subtitleItalic, value); }
+
     private string _textColor;
     public string TextColor { get => _textColor; set => SetProperty(ref _textColor, value); }
 
@@ -68,12 +76,15 @@ public sealed class StyleEditorViewModel : ObservableObject
     /// <summary>How the sample body sits in the preview, matching what the projector does for this kind of content.</summary>
     public System.Windows.TextAlignment BodyAlignment { get; init; } = System.Windows.TextAlignment.Left;
 
+    /// <summary>True for the Song tab (title at the bottom, like OpenSong). False for Scripture (reference at the top).</summary>
+    public bool TitleAtBottom { get; init; }
+
     /// <summary>Placeholder text shown in the Settings preview so each tab reads like real content of its own kind.</summary>
     public string SampleTitle { get; init; } = "Sample Title";
     public string SampleBody { get; init; } = "Sample body text";
     public string SampleSubtitle { get; init; } = "Sample subtitle";
 
-    /// <summary>Appended after SampleTitle at SubtitleFontSize, on the same line - e.g. " (KJV)" for Scripture, where the translation joins the reference instead of sitting on its own row. Empty for Song, which keeps SampleSubtitle as a separate row.</summary>
+    /// <summary>Appended after SampleTitle at SubtitleFontSize, on the same line - e.g. " (KJV)" for Scripture or " (John Newton)" for Song, so the extra text joins the title instead of sitting on its own row.</summary>
     public string SampleTitleSecondary { get; init; } = "";
 
     /// <summary>What the Subtitle size box controls, in this tab's own words - "Translation" for Scripture, "Subtitle" for Song.</summary>
@@ -91,6 +102,8 @@ public sealed class StyleEditorViewModel : ObservableObject
         _bold = source.Bold;
         _italic = source.Italic;
         _underline = source.Underline;
+        _titleItalic = source.TitleItalic;
+        _subtitleItalic = source.SubtitleItalic;
         _textColor = source.TextColor;
         _borderEnabled = source.BorderEnabled;
         _borderColor = source.BorderColor;
@@ -112,6 +125,8 @@ public sealed class StyleEditorViewModel : ObservableObject
         SubtitleFontSize = SubtitleFontSize,
         Bold = Bold,
         Italic = Italic,
+        TitleItalic = TitleItalic,
+        SubtitleItalic = SubtitleItalic,
         Underline = Underline,
         TextColor = TextColor,
         BorderEnabled = BorderEnabled,

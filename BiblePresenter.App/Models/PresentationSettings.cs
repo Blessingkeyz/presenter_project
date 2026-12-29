@@ -15,24 +15,34 @@ public sealed class TextStyle
     public double SubtitleFontSize { get; set; } = 26;
 
     public bool Bold { get; set; } = true;
+    /// <summary>Italic for the main body text.</summary>
     public bool Italic { get; set; }
     public bool Underline { get; set; }
+
+    /// <summary>Italic for the title/reference line. True by default, matching OpenSong's default title style.</summary>
+    public bool TitleItalic { get; set; } = true;
+
+    /// <summary>Italic for the subtitle/translation line. True by default, matching OpenSong's default subtitle style.</summary>
+    public bool SubtitleItalic { get; set; } = true;
 
     public string TextColor { get; set; } = "#FFFFFF";
 
     public bool BorderEnabled { get; set; } = true;
     public string BorderColor { get; set; } = "#000000";
-    /// <summary>Outline half-width as a percentage of the text's own rendered size, so it stays in proportion at any size instead of a fixed pixel width looking right at only one. 1.5 is a crisp, fairly thin edge.</summary>
-    public double BorderSize { get; set; } = 1.5;
+    /// <summary>
+    /// OpenSong's outline thickness factor: the outline grows outward by round(text height * factor / 40)
+    /// pixels. 2 is OpenSong's default and gives the thick, bold edge its default style has.
+    /// </summary>
+    public double BorderSize { get; set; } = 2;
 
     public bool ShadowEnabled { get; set; } = true;
     public string ShadowColor { get; set; } = "#000000";
-    /// <summary>How far the shadow sits from the letter, as a percentage of the text's own rendered size - small enough to read as the letter's own depth, not a separate offset copy.</summary>
-    public double ShadowDistance { get; set; } = 5;
+    /// <summary>How far the shadow sits from the letter, as a percentage of the text's own rendered size, in the direction of <see cref="ShadowAngle"/>. 6.5 at 45 degrees matches OpenSong's default down-right shadow.</summary>
+    public double ShadowDistance { get; set; } = 6.5;
     /// <summary>Direction the shadow falls in, in degrees: 0 = right, 90 = straight down, 45 = the classic down-right 3D look.</summary>
     public double ShadowAngle { get; set; } = 45;
-    /// <summary>Extra stroke added to the shadow silhouette, as a percentage of the text's own rendered size. 0 leaves the shadow as thick as the letters themselves; raise it to make the shadow bolder than the border.</summary>
-    public double ShadowThickness { get; set; } = 5;
+    /// <summary>Extra stroke added beyond the bordered letter shape when drawing the shadow, as a percentage of the text's own rendered size. 0 matches OpenSong: the shadow is the outlined shape moved down-right.</summary>
+    public double ShadowThickness { get; set; } = 0;
 
     /// <summary>File path of the selected background image/GIF, or null for none.</summary>
     public string? BackgroundPath { get; set; }
@@ -43,6 +53,9 @@ public sealed class TextStyle
 
 public sealed class PresentationSettings
 {
+    /// <summary>Settings schema version. Version 2 changed the border/shadow finish to OpenSong's model; older files are migrated when loaded.</summary>
+    public int Version { get; set; } = 2;
+
     public TextStyle Scripture { get; set; } = new();
 
     /// <summary>Also used for Custom Set items (announcements, etc.) - anything that isn't Scripture. Songs run longer than verses, so the default is higher.</summary>

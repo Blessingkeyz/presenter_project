@@ -10,7 +10,7 @@ namespace BiblePresenter.App.ViewModels;
 public sealed class OutputViewModel : ObservableObject
 {
     private string _topText = "";
-    /// <summary>Top line: verse/passage reference, song title, or custom item title.</summary>
+    /// <summary>Title line: verse/passage reference, song title, or custom item title. Shown near the bottom under the body, like OpenSong.</summary>
     public string TopText
     {
         get => _topText;
@@ -18,7 +18,7 @@ public sealed class OutputViewModel : ObservableObject
     }
 
     private string _topSecondaryText = "";
-    /// <summary>Appended after the top line at SubtitleFontSize instead of its own row - Scripture's translation abbreviation, e.g. " (KJV)". Empty for Song/Custom, which keep the translation/author on its own BottomText row.</summary>
+    /// <summary>Appended after the title line at SubtitleFontSize instead of its own row - e.g. Scripture's " (KJV)" or a song's author " (John Newton)".</summary>
     public string TopSecondaryText
     {
         get => _topSecondaryText;
@@ -34,7 +34,7 @@ public sealed class OutputViewModel : ObservableObject
     }
 
     private string _bottomText = "";
-    /// <summary>Bottom line: translation abbreviation, song author, or custom subtitle.</summary>
+    /// <summary>Bottom line: custom subtitle (empty for Scripture and songs, which put their extra text on the title line).</summary>
     public string BottomText
     {
         get => _bottomText;
@@ -116,10 +116,35 @@ public sealed class OutputViewModel : ObservableObject
     }
 
     private bool _isItalic;
+    /// <summary>Italic for the main body text.</summary>
     public bool IsItalic
     {
         get => _isItalic;
         set => SetProperty(ref _isItalic, value);
+    }
+
+    private bool _titleIsItalic = true;
+    /// <summary>Italic for the title/reference line.</summary>
+    public bool TitleIsItalic
+    {
+        get => _titleIsItalic;
+        set => SetProperty(ref _titleIsItalic, value);
+    }
+
+    private bool _subtitleIsItalic = true;
+    /// <summary>Italic for the subtitle/translation line.</summary>
+    public bool SubtitleIsItalic
+    {
+        get => _subtitleIsItalic;
+        set => SetProperty(ref _subtitleIsItalic, value);
+    }
+
+    private bool _titleAtBottom;
+    /// <summary>True for songs/slides, which show their title at the bottom like OpenSong. False for Scripture, whose reference stays at the top.</summary>
+    public bool TitleAtBottom
+    {
+        get => _titleAtBottom;
+        set => SetProperty(ref _titleAtBottom, value);
     }
 
     private bool _isUnderline;
@@ -150,8 +175,8 @@ public sealed class OutputViewModel : ObservableObject
         set => SetProperty(ref _borderColor, value);
     }
 
-    private double _borderSize = 1.5;
-    /// <summary>Outline half-width as a percentage of the rendered text size.</summary>
+    private double _borderSize = 2;
+    /// <summary>OpenSong's outline thickness factor (see TextStyle.BorderSize).</summary>
     public double BorderSize
     {
         get => _borderSize;
@@ -172,7 +197,7 @@ public sealed class OutputViewModel : ObservableObject
         set => SetProperty(ref _shadowColor, value);
     }
 
-    private double _shadowDistance = 4;
+    private double _shadowDistance = 6.5;
     /// <summary>How far the shadow sits from the letter, as a percentage of the rendered text size.</summary>
     public double ShadowDistance
     {

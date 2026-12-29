@@ -129,13 +129,20 @@
                                           Text="{Binding FontFamily, UpdateSourceTrigger=PropertyChanged}" />
                                 <StackPanel Grid.Column="1" Orientation="Horizontal">
                                     <ToggleButton Style="{StaticResource StyleChip}" IsChecked="{Binding Bold}" Content="B" FontWeight="Bold" ToolTip="Bold" />
-                                    <ToggleButton Style="{StaticResource StyleChip}" IsChecked="{Binding Italic}" Content="I" FontStyle="Italic" ToolTip="Italic" />
+                                    <ToggleButton Style="{StaticResource StyleChip}" IsChecked="{Binding Italic}" Content="I" FontStyle="Italic" ToolTip="Italic body text" />
                                     <ToggleButton Style="{StaticResource StyleChip}" IsChecked="{Binding Underline}" ToolTip="Underline" Margin="0">
                                         <TextBlock Text="U" TextDecorations="Underline"
                                                    Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />
                                     </ToggleButton>
                                 </StackPanel>
                             </Grid>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,-6,0,14">
+                                <CheckBox Content="Italic title" IsChecked="{Binding TitleItalic}" Margin="0"
+                                          Foreground="{StaticResource FadedInk}" FontSize="12" />
+                                <CheckBox Content="Italic subtitle" IsChecked="{Binding SubtitleItalic}" Margin="18,0,0,0"
+                                          Foreground="{StaticResource FadedInk}" FontSize="12" />
+                            </StackPanel>
 
                             <TextBlock Text="Size" Style="{StaticResource EditorLabel}" />
                             <Grid Margin="0,0,0,20">
@@ -184,50 +191,12 @@
                                 </local:ColorSwatchPicker.Header>
                             </local:ColorSwatchPicker>
 
-                            <Grid Margin="0,0,0,20">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="76" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0">
-                                    <TextBox TextAlignment="Center" ToolTip="Outline thickness, as a percent of the text size (0 to 10)"
-                                             Text="{Binding BorderSize, UpdateSourceTrigger=LostFocus}" />
-                                    <TextBlock Text="Thickness" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,5,0,0" />
-                                </StackPanel>
-                            </Grid>
-
-                            <local:ColorSwatchPicker Color="{Binding ShadowColor, Mode=TwoWay}" IsActive="{Binding ShadowEnabled}" Margin="0,0,0,10">
+                            <local:ColorSwatchPicker Color="{Binding ShadowColor, Mode=TwoWay}" IsActive="{Binding ShadowEnabled}" Margin="0,0,0,0">
                                 <local:ColorSwatchPicker.Header>
                                     <CheckBox Content="Shadow" IsChecked="{Binding ShadowEnabled}" Margin="0"
                                               Foreground="{StaticResource FadedInk}" FontSize="12" />
                                 </local:ColorSwatchPicker.Header>
                             </local:ColorSwatchPicker>
-
-                            <Grid Margin="0,0,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="76" />
-                                    <ColumnDefinition Width="10" />
-                                    <ColumnDefinition Width="76" />
-                                    <ColumnDefinition Width="10" />
-                                    <ColumnDefinition Width="76" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0">
-                                    <TextBox TextAlignment="Center" ToolTip="How far the shadow sits from the letter, as a percent of the text size (0 to 20)"
-                                             Text="{Binding ShadowDistance, UpdateSourceTrigger=LostFocus}" />
-                                    <TextBlock Text="Distance" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,5,0,0" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="2">
-                                    <TextBox TextAlignment="Center" ToolTip="Direction the shadow falls in degrees (0 = right, 90 = straight down, 45 = classic down-right)"
-                                             Text="{Binding ShadowAngle, UpdateSourceTrigger=LostFocus}" />
-                                    <TextBlock Text="Angle °" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,5,0,0" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="4">
-                                    <TextBox TextAlignment="Center" ToolTip="How bold the shadow silhouette is, as a percent of the text size (0 to 10). 0 leaves it as thick as the letters themselves"
-                                             Text="{Binding ShadowThickness, UpdateSourceTrigger=LostFocus}" />
-                                    <TextBlock Text="Thickness" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,5,0,0" />
-                                </StackPanel>
-                            </Grid>
                         </StackPanel>
                     </ScrollViewer>
 
@@ -245,16 +214,27 @@
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="*" />
                                             <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
                                         <local:OutlinedTextBlock Grid.Row="0" Style="{StaticResource StageText}" Text="{Binding SampleTitle}"
                                                                   SecondaryText="{Binding SampleTitleSecondary}"
                                                                   SecondaryFontSize="{Binding SubtitleFontSize}"
+                                                                  IsItalic="{Binding TitleItalic}"
+                                                                  Visibility="{Binding TitleAtBottom, Converter={StaticResource InverseBoolToVisibility}}"
                                                                   HorizontalAlignment="Center" TextAlignment="Center"
                                                                   FontSize="{Binding TitleFontSize}" />
                                         <local:OutlinedTextBlock Grid.Row="1" Style="{StaticResource StageText}" Text="{Binding SampleBody}" FitToHeight="True"
                                                                   VerticalAlignment="Center" HorizontalAlignment="Stretch" TextAlignment="{Binding BodyAlignment}"
                                                                   FontSize="{Binding BodyFontSize}" />
-                                        <local:OutlinedTextBlock Grid.Row="2" Style="{StaticResource StageText}" Text="{Binding SampleSubtitle}"
+                                        <local:OutlinedTextBlock Grid.Row="2" Style="{StaticResource StageText}" Text="{Binding SampleTitle}"
+                                                                  SecondaryText="{Binding SampleTitleSecondary}"
+                                                                  SecondaryFontSize="{Binding SubtitleFontSize}"
+                                                                  IsItalic="{Binding TitleItalic}"
+                                                                  Visibility="{Binding TitleAtBottom, Converter={StaticResource BoolToVisibility}}"
+                                                                  HorizontalAlignment="Center" TextAlignment="Center"
+                                                                  FontSize="{Binding TitleFontSize}" />
+                                        <local:OutlinedTextBlock Grid.Row="3" Style="{StaticResource StageText}" Text="{Binding SampleSubtitle}"
+                                                                  IsItalic="{Binding SubtitleItalic}"
                                                                   HorizontalAlignment="Center" TextAlignment="Center"
                                                                   FontSize="{Binding SubtitleFontSize}" />
                                     </Grid>

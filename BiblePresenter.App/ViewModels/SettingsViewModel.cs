@@ -47,9 +47,11 @@ public sealed class SettingsViewModel : ObservableObject
         {
             SlideLengthHint = "characters per slide. A longer stanza is split across slides, cut at a natural pause. The song file is not changed.",
             BodyAlignment = System.Windows.TextAlignment.Center,
+            TitleAtBottom = true,
             SampleTitle = "Amazing Grace",
             SampleBody = "Amazing grace, how sweet the sound\nThat saved a wretch like me",
-            SampleSubtitle = "John Newton"
+            SampleSubtitle = "", // the author joins the title line instead (SampleTitleSecondary) - this row stays empty, like the real BottomText does
+            SampleTitleSecondary = " (John Newton)"
         };
         Screens = screens;
         _selectedScreen = selectedScreen;

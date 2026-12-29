@@ -126,13 +126,13 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- Scripture-only: a tap-through book/chapter/verse picker for anyone who'd rather not type a reference. -->
+                        <!-- Scripture-only: a tap-through book/chapter/verse picker for anyone who'd rather not type a reference. Browse is listed first (alphabetical) and is the default. -->
                         <Border Style="{StaticResource Pill}" Visibility="{Binding IsSongSearch, Converter={StaticResource InverseBoolToVisibility}}">
                             <StackPanel Orientation="Horizontal">
-                                <RadioButton Content="Search" Style="{StaticResource SegmentToggle}" GroupName="ScriptureFindBy"
-                                             IsChecked="{Binding IsBrowsingScripture, Converter={StaticResource InverseBool}}" />
                                 <RadioButton Content="Browse" Style="{StaticResource SegmentToggle}" GroupName="ScriptureFindBy"
                                              IsChecked="{Binding IsBrowsingScripture}" />
+                                <RadioButton Content="Search" Style="{StaticResource SegmentToggle}" GroupName="ScriptureFindBy"
+                                             IsChecked="{Binding IsBrowsingScripture, Converter={StaticResource InverseBool}}" />
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -557,11 +557,15 @@
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="*" />
                                         <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
 
+                                    <!-- Scripture reference at the top; song title at the bottom (only one is visible). -->
                                     <local:OutlinedTextBlock Grid.Row="0" Text="{Binding TopText}"
                                                               SecondaryText="{Binding TopSecondaryText}"
                                                               SecondaryFontSize="{Binding SubtitleFontSize}"
+                                                              IsItalic="{Binding TitleIsItalic}"
+                                                              Visibility="{Binding TitleAtBottom, Converter={StaticResource InverseBoolToVisibility}}"
                                                               Style="{StaticResource PreviewOutlinedText}"
                                                               HorizontalAlignment="Center" TextAlignment="Center"
                                                               FontSize="{Binding TitleFontSize}" />
@@ -572,7 +576,17 @@
                                                               TextAlignment="{Binding BodyAlignment}"
                                                               FontSize="{Binding BodyFontSize}" />
 
-                                    <local:OutlinedTextBlock Grid.Row="2" Text="{Binding BottomText}"
+                                    <local:OutlinedTextBlock Grid.Row="2" Text="{Binding TopText}"
+                                                              SecondaryText="{Binding TopSecondaryText}"
+                                                              SecondaryFontSize="{Binding SubtitleFontSize}"
+                                                              IsItalic="{Binding TitleIsItalic}"
+                                                              Visibility="{Binding TitleAtBottom, Converter={StaticResource BoolToVisibility}}"
+                                                              Style="{StaticResource PreviewOutlinedText}"
+                                                              HorizontalAlignment="Center" TextAlignment="Center"
+                                                              FontSize="{Binding TitleFontSize}" />
+
+                                    <local:OutlinedTextBlock Grid.Row="3" Text="{Binding BottomText}"
+                                                              IsItalic="{Binding SubtitleIsItalic}"
                                                               Style="{StaticResource PreviewOutlinedText}"
                                                               HorizontalAlignment="Center" TextAlignment="Center"
                                                               FontSize="{Binding SubtitleFontSize}" />
@@ -604,10 +618,18 @@
                             </MultiBinding>
                         </Button.Content>
                     </Button>
-                    <Button Content="◀ Prev" Command="{Binding PrevVerseCommand}"
-                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,0,0,10" />
-                    <Button Content="Next ▶" Command="{Binding NextVerseCommand}"
-                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,0,0,10" />
+                    <!-- Prev and Next share one row so both stay reachable without scrolling. -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Style="{StaticResource NavButton}" Content="◀ Prev" Command="{Binding PrevVerseCommand}"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                        <Button Grid.Column="2" Style="{StaticResource NavButton}" Content="Next ▶" Command="{Binding NextVerseCommand}"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                    </Grid>
                     <!-- Last on purpose: the ending action, lowest-frequency click of the four. The loud "on air" red
                          is lit only while something is actually live. Also Escape (Window.InputBindings).
                          Hidden in Set mode, where the "Present Set"/"End Presentation" button above covers this. -->

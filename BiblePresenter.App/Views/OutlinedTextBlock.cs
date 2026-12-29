@@ -3,7 +3,6 @@ using System.Windows;
 using System.Windows.Media;
 using Brush = System.Windows.Media.Brush;
 using Brushes = System.Windows.Media.Brushes;
-using Color = System.Windows.Media.Color;
 using FontFamily = System.Windows.Media.FontFamily;
 using Pen = System.Windows.Media.Pen;
 using Point = System.Windows.Point;
@@ -49,22 +48,22 @@ public sealed class OutlinedTextBlock : FrameworkElement
         nameof(BorderEnabled), typeof(bool), typeof(OutlinedTextBlock),
         new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
 
-    /// <summary>Outline half-width as a percentage of the rendered text size - see TextStyle.BorderSize.</summary>
+    /// <summary>OpenSong's outline thickness factor - see TextStyle.BorderSize. Outline = round(text height * factor / 40) pixels.</summary>
     public static readonly DependencyProperty BorderSizeProperty = DependencyProperty.Register(
         nameof(BorderSize), typeof(double), typeof(OutlinedTextBlock),
-        new FrameworkPropertyMetadata(1.5, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(2.0, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>How far the shadow sits from the letter, as a percentage of the rendered text size - see TextStyle.ShadowDistance.</summary>
     public static readonly DependencyProperty ShadowDistanceProperty = DependencyProperty.Register(
         nameof(ShadowDistance), typeof(double), typeof(OutlinedTextBlock),
-        new FrameworkPropertyMetadata(4.0, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(6.5, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Direction the shadow falls in, in degrees (0 = right, 90 = straight down) - see TextStyle.ShadowAngle.</summary>
     public static readonly DependencyProperty ShadowAngleProperty = DependencyProperty.Register(
         nameof(ShadowAngle), typeof(double), typeof(OutlinedTextBlock),
         new FrameworkPropertyMetadata(45.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
-    /// <summary>Extra stroke added to the shadow silhouette, as a percentage of the rendered text size - see TextStyle.ShadowThickness. 0 leaves the shadow as thick as the letters themselves.</summary>
+    /// <summary>Extra stroke added beyond the bordered letter shape when drawing the shadow, as a percentage of the rendered text size - see TextStyle.ShadowThickness. 0 matches OpenSong: shadow = outlined shape moved down-right.</summary>
     public static readonly DependencyProperty ShadowThicknessProperty = DependencyProperty.Register(
         nameof(ShadowThickness), typeof(double), typeof(OutlinedTextBlock),
         new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
@@ -132,10 +131,16 @@ public sealed class OutlinedTextBlock : FrameworkElement
     public double SecondaryFontSize { get => (double)GetValue(SecondaryFontSizeProperty); set => SetValue(SecondaryFontSizeProperty, value); }
 
     /// <summary>
-    /// The outline half-width used at a given fit scale: the explicit StrokeThickness if set, otherwise
-    /// <see cref="BorderSize"/> percent of the rendered font size. Tying it to the rendered size (not the
-    /// requested one) keeps the outline in proportion: a big body size that is fitted down doesn't get a
-    /// heavy edge, and small text doesn't get one either.
+    /// OpenSong's text height for the font at a given fit scale. FormattedText uses the font's natural line
+    /// height (FontFamily.LineSpacing * size), which is what OpenSong measures as g.TextHeight.
+    /// </summary>
+    private double TextHeightFor(double scale)
+        => Math.Max(1, FontFamily.LineSpacing * FontSize * scale);
+
+    /// <summary>
+    /// The outline half-width in pixels: the explicit StrokeThickness if set, otherwise OpenSong's formula
+    /// max(round(text height * thickness factor / 40), 1). Using text height keeps the outline proportional
+    /// to whatever size the text actually draws at, including after FitToHeight shrinks it.
     /// </summary>
     private double StrokeFor(double scale)
     {
@@ -143,8 +148,12 @@ public sealed class OutlinedTextBlock : FrameworkElement
         if (!double.IsNaN(explicitValue))
             return explicitValue;
 
-        return Math.Max(0.05, FontSize * scale * (BorderSize / 100.0));
+        return Math.Max(1, Math.Round(TextHeightFor(scale) * BorderSize / 40.0));
     }
+
+    /// <summary>OpenSong's shadow offset per axis: max(round(text height * thickness / 50), 1) pixels down and right.</summary>
+    private double ShadowSizeFor(double scale)
+        => Math.Max(1, Math.Round(TextHeightFor(scale) * BorderSize / 50.0));
 
     protected override Size MeasureOverride(Size availableSize)
     {
@@ -171,34 +180,31 @@ public sealed class OutlinedTextBlock : FrameworkElement
 
         if (HasShadow)
         {
+            // OpenSong draws the shadow as the outlined shape (glyph + border silhouette) filled with the
+            // shadow color and moved down-right, fully opaque. Keep the distance/angle tunable, and treat
+            // ShadowThickness as an optional extra growth beyond that outlined shape (0 = OpenSong's look).
             var distance = Math.Max(0, FontSize * _fitScale * (ShadowDistance / 100.0));
             var radians = ShadowAngle * Math.PI / 180.0;
             var dx = distance * Math.Cos(radians);
             var dy = distance * Math.Sin(radians);
-            var shadowStroke = Math.Max(0, FontSize * _fitScale * (ShadowThickness / 100.0));
-            var shadowPen = shadowStroke > 0 ? new Pen(TintedShadowBrush(), shadowStroke * 2) { LineJoin = PenLineJoin.Round } : null;
+            var extraShadow = Math.Max(0, FontSize * _fitScale * (ShadowThickness / 100.0));
+            var shadowHalfWidth = (BorderEnabled ? strokeThickness : 0) + extraShadow;
+            var shadowPen = shadowHalfWidth > 0 ? new Pen(ShadowColor, shadowHalfWidth * 2) { LineJoin = PenLineJoin.Round } : null;
             drawingContext.PushTransform(new TranslateTransform(dx, dy));
-            drawingContext.DrawGeometry(TintedShadowBrush(), shadowPen, geometry);
+            drawingContext.DrawGeometry(ShadowColor, shadowPen, geometry);
             drawingContext.Pop();
         }
 
-        var pen = BorderEnabled ? new Pen(Stroke, strokeThickness * 2) { LineJoin = PenLineJoin.Round } : null;
-        drawingContext.DrawGeometry(Fill, pen, geometry);
-    }
-
-    /// <summary>
-    /// Nearly solid now (was 150/255, ~59%), to match OpenSong's own stamped-down, near-opaque shadow rather
-    /// than a soft, translucent one - fully opaque would hide the outline/fill seam between the shadow and
-    /// the letter where they overlap, so this stays just short of that.
-    /// </summary>
-    private Brush TintedShadowBrush()
-    {
-        if (ShadowColor is SolidColorBrush solid)
+        // Draw the border first, then the letter fill on top of it - like OpenSong, where the fill is drawn
+        // over the bordered letter. Stroking and filling in one DrawGeometry call would paint the inner half
+        // of the pen over the letter face and eat into the strokes, making the text look thin and bloated.
+        if (BorderEnabled && strokeThickness > 0)
         {
-            var c = solid.Color;
-            return new SolidColorBrush(Color.FromArgb(235, c.R, c.G, c.B));
+            var pen = new Pen(Stroke, strokeThickness * 2) { LineJoin = PenLineJoin.Round };
+            drawingContext.DrawGeometry(Stroke, pen, geometry);
         }
-        return ShadowColor;
+
+        drawingContext.DrawGeometry(Fill, null, geometry);
     }
 
     /// <summary>
@@ -246,8 +252,8 @@ public sealed class OutlinedTextBlock : FrameworkElement
             Fill,
             VisualTreeHelper.GetDpi(this).PixelsPerDip)
         {
-            TextAlignment = TextAlignment,
-            LineHeight = size * 1.05 // tighter than the font's natural line gap, to read as one dense block like typical presentation software
+            TextAlignment = TextAlignment
+            // Keep the font's natural line height (no LineHeight override): it matches OpenSong's g.TextHeight spacing.
         };
 
         if (IsUnderline)

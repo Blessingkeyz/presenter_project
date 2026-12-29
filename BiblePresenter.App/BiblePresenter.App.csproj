@@ -31,7 +31,7 @@
     <Content Include="Resources\Scripture.jpg">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Resources\KJV.xml">
+    <Content Include="Resources\Bibles\**\*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
@@ -42,12 +42,14 @@
     <Resource Include="Resources\AppIcon32.png" />
   </ItemGroup>
 
-  <!-- The app reads the bundled Bible and background from Resources beside the exe. Publish doesn't always
-       carry these XML/JPG content files across, so copy them explicitly after every publish. -->
+  <!-- The app reads the bundled Bibles and background from Resources beside the exe. Publish doesn't always
+       carry these content files across, so copy them explicitly after every publish. -->
   <Target Name="CopyBundledResourcesToPublish" AfterTargets="Publish">
     <ItemGroup>
-      <BundledResource Include="Resources\KJV.xml;Resources\Scripture.jpg" />
+      <BundledBible Include="Resources\Bibles\*" />
+      <BundledResource Include="Resources\Scripture.jpg" />
     </ItemGroup>
+    <Copy SourceFiles="@(BundledBible)" DestinationFolder="$(PublishDir)Resources\Bibles" SkipUnchangedFiles="true" />
     <Copy SourceFiles="@(BundledResource)" DestinationFolder="$(PublishDir)Resources" SkipUnchangedFiles="true" />
   </Target>
 

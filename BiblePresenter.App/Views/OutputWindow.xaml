@@ -39,10 +39,13 @@
              against the background, the way OpenSong's does, instead of dimming the photo to compensate. -->
 
         <!-- Shown at once when the window opens; later slide changes fade in (see OutputWindow.xaml.cs). -->
+        <!-- OpenSong layout: body fills the middle. A Scripture reference stays at the top; a song title
+             sits at the bottom in italic, with the subtitle/author line below it. Only one title row is visible. -->
         <Grid x:Name="TextPanel" Margin="60,36">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
@@ -50,6 +53,8 @@
                                       Text="{Binding TopText}"
                                       SecondaryText="{Binding TopSecondaryText}"
                                       SecondaryFontSize="{Binding SubtitleFontSize}"
+                                      IsItalic="{Binding TitleIsItalic}"
+                                      Visibility="{Binding TitleAtBottom, Converter={StaticResource InverseBoolToVisibility}}"
                                       HorizontalAlignment="Center" TextAlignment="Center"
                                       FontSize="{Binding TitleFontSize}" />
 
@@ -60,7 +65,17 @@
                                       FontSize="{Binding BodyFontSize}" />
 
             <local:OutlinedTextBlock Grid.Row="2"
+                                      Text="{Binding TopText}"
+                                      SecondaryText="{Binding TopSecondaryText}"
+                                      SecondaryFontSize="{Binding SubtitleFontSize}"
+                                      IsItalic="{Binding TitleIsItalic}"
+                                      Visibility="{Binding TitleAtBottom, Converter={StaticResource BoolToVisibility}}"
+                                      HorizontalAlignment="Center" TextAlignment="Center"
+                                      FontSize="{Binding TitleFontSize}" />
+
+            <local:OutlinedTextBlock Grid.Row="3"
                                       Text="{Binding BottomText}"
+                                      IsItalic="{Binding SubtitleIsItalic}"
                                       HorizontalAlignment="Center" TextAlignment="Center"
                                       FontSize="{Binding SubtitleFontSize}" />
         </Grid>
