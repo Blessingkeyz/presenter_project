@@ -134,6 +134,8 @@
                                              IsChecked="{Binding IsBrowsingScripture}" />
                                 <RadioButton Content="Search" Style="{StaticResource SegmentToggle}" GroupName="ScriptureFindBy"
                                              IsChecked="{Binding IsBrowsingScripture, Converter={StaticResource InverseBool}}" />
+                                <Button Content="✦ Beacon AI" Style="{StaticResource SegmentButton}" Click="BeaconAiScripture_Click"
+                                        ToolTip="Describe a verse you want; Beacon AI finds the reference" />
                             </StackPanel>
                         </Border>
                     </StackPanel>

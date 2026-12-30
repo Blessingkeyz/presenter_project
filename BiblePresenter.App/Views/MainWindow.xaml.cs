@@ -153,6 +153,24 @@ public partial class MainWindow : Window
         return null;
     }
 
+    /// <summary>Beacon AI finds a reference, then puts it in the normal scripture search bar and selects it, ready to present.</summary>
+    private void BeaconAiScripture_Click(object sender, RoutedEventArgs e)
+    {
+        if (_viewModel.SelectedTranslation is not { } translation)
+            return;
+
+        var dialog = new BeaconAiBibleDialog(translation) { Owner = this };
+        if (dialog.ShowDialog() != true || string.IsNullOrWhiteSpace(dialog.ResultReference))
+            return;
+
+        _viewModel.IsSongSearch = false;
+        _viewModel.IsBrowsingScripture = false; // switch the pill from Browse to Search
+        _viewModel.SearchText = dialog.ResultReference;
+        _viewModel.SelectedResult = _viewModel.SearchResults.FirstOrDefault();
+        SearchBox.Focus();
+        SearchBox.SelectAll();
+    }
+
     private void SearchBox_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
     {
         if (e.Key != Key.Enter)

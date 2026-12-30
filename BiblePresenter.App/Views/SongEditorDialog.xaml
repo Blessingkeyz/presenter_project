@@ -5,81 +5,141 @@
         Width="940" Height="720" MinWidth="720" MinHeight="520"
         WindowStartupLocation="CenterOwner"
         Style="{StaticResource AppWindow}">
-    <DockPanel Margin="24,18,24,18">
-        <Border DockPanel.Dock="Bottom" Margin="0,16,0,0" Padding="0,14,0,0"
-                BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0">
-            <DockPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button Content="Cancel" IsCancel="True" Click="Cancel_Click" />
-                    <Button x:Name="SetOnlyButton" Content="Save for this set only" Margin="8,0,0,0" Click="SetOnly_Click" Visibility="Collapsed" />
-                    <Button x:Name="SaveAsNewButton" Content="Save as new song" Margin="8,0,0,0" Click="SaveAsNew_Click" />
-                    <Button x:Name="OverwriteButton" Content="Save" Margin="8,0,0,0" Click="Overwrite_Click" Visibility="Collapsed" />
+    <Grid>
+        <!-- ============ Song editor ============ -->
+        <DockPanel x:Name="EditorPanel" Margin="24,18,24,18">
+            <Border DockPanel.Dock="Bottom" Margin="0,16,0,0" Padding="0,14,0,0"
+                    BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="Cancel" IsCancel="True" Click="Cancel_Click" />
+                        <Button x:Name="SetOnlyButton" Content="Save for this set only" Margin="8,0,0,0" Click="SetOnly_Click" Visibility="Collapsed" />
+                        <Button x:Name="SaveAsNewButton" Content="Save as new song" Margin="8,0,0,0" Click="SaveAsNew_Click" />
+                        <Button x:Name="OverwriteButton" Content="Save" Margin="8,0,0,0" Click="Overwrite_Click" Visibility="Collapsed" />
+                    </StackPanel>
+                    <TextBlock x:Name="Hint" Style="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,24,0" />
+                </DockPanel>
+            </Border>
+
+            <Grid DockPanel.Dock="Top" Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="1*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Title" Style="{StaticResource EditorLabel}" />
+                    <TextBox x:Name="TitleBox" FontSize="16" VerticalContentAlignment="Center" />
                 </StackPanel>
-                <TextBlock x:Name="Hint" Style="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,24,0" />
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Author" Style="{StaticResource EditorLabel}" />
+                    <TextBox x:Name="AuthorBox" VerticalContentAlignment="Center" />
+                </StackPanel>
+            </Grid>
+
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <!-- Beacon AI sits beside + Verse so pasted lyrics can be turned into sections without typing them in by hand. -->
+                    <Button Content="✦ Beacon AI" Click="BeaconAi_Click" Margin="0,0,20,0"
+                            Foreground="{StaticResource Candle}" FontWeight="SemiBold"
+                            ToolTip="Paste song lyrics and format them into sections" />
+                    <Button Content="+ Verse" Click="AddVerse_Click" />
+                    <Button Content="+ Chorus" Click="AddChorus_Click" />
+                    <Button Content="+ Bridge" Click="AddBridge_Click" />
+                    <Button Content="+ Other" Click="AddOther_Click" Margin="0" />
+                </StackPanel>
+                <TextBlock Text="Sections" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
             </DockPanel>
-        </Border>
 
-        <Grid DockPanel.Dock="Top" Margin="0,0,0,18">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2*" />
-                <ColumnDefinition Width="16" />
-                <ColumnDefinition Width="1*" />
-            </Grid.ColumnDefinitions>
-            <StackPanel Grid.Column="0">
-                <TextBlock Text="Title" Style="{StaticResource EditorLabel}" />
-                <TextBox x:Name="TitleBox" FontSize="16" VerticalContentAlignment="Center" />
-            </StackPanel>
-            <StackPanel Grid.Column="2">
-                <TextBlock Text="Author" Style="{StaticResource EditorLabel}" />
-                <TextBox x:Name="AuthorBox" VerticalContentAlignment="Center" />
-            </StackPanel>
-        </Grid>
-
-        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                <Button Content="+ Verse" Click="AddVerse_Click" />
-                <Button Content="+ Chorus" Click="AddChorus_Click" />
-                <Button Content="+ Bridge" Click="AddBridge_Click" />
-                <Button Content="+ Other" Click="AddOther_Click" Margin="0" />
-            </StackPanel>
-            <TextBlock Text="Sections" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,14,0">
+                <ItemsControl x:Name="SectionsList" AllowDrop="True"
+                              PreviewMouseLeftButtonDown="Sections_PreviewMouseLeftButtonDown"
+                              PreviewMouseMove="Sections_PreviewMouseMove"
+                              DragOver="Sections_DragOver" Drop="Sections_Drop">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{StaticResource InputBg}" BorderBrush="{StaticResource InputBorder}" BorderThickness="1"
+                                    CornerRadius="8" Padding="12,10" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource RemoveXButton}" Margin="10,0,0,0"
+                                                Content="&#xE711;" ToolTip="Remove section" AutomationProperties.Name="Remove section"
+                                                Click="RemoveSection_Click" />
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource RemoveXButton}" Margin="4,0,0,0"
+                                                Foreground="{StaticResource FadedInk}" Content="&#xE8C8;"
+                                                ToolTip="Duplicate section" AutomationProperties.Name="Duplicate section"
+                                                Click="DuplicateSection_Click" />
+                                        <TextBlock Tag="grip" DockPanel.Dock="Left" Text="&#x22EE;&#x22EE;" FontSize="15" Margin="0,0,14,0"
+                                                   Foreground="{StaticResource Faint}" Cursor="SizeAll" VerticalAlignment="Center"
+                                                   ToolTip="Drag to reorder" />
+                                        <TextBox DockPanel.Dock="Left" Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}"
+                                                 Width="76" HorizontalAlignment="Left" Padding="8,5" VerticalContentAlignment="Center"
+                                                 FontWeight="SemiBold" Foreground="{StaticResource Candle}"
+                                                 AutomationProperties.Name="Section label" />
+                                    </DockPanel>
+                                    <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" Margin="0,8,0,0"
+                                             AcceptsReturn="True" TextWrapping="Wrap" MinHeight="88" FontSize="15"
+                                             VerticalScrollBarVisibility="Auto"
+                                             AutomationProperties.Name="Section lyrics" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
         </DockPanel>
 
-        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,14,0">
-            <ItemsControl x:Name="SectionsList" AllowDrop="True"
-                          PreviewMouseLeftButtonDown="Sections_PreviewMouseLeftButtonDown"
-                          PreviewMouseMove="Sections_PreviewMouseMove"
-                          DragOver="Sections_DragOver" Drop="Sections_Drop">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Border Background="{StaticResource InputBg}" BorderBrush="{StaticResource InputBorder}" BorderThickness="1"
-                                CornerRadius="8" Padding="12,10" Margin="0,0,0,10">
-                            <StackPanel>
-                                <DockPanel>
-                                    <Button DockPanel.Dock="Right" Style="{StaticResource RemoveXButton}" Margin="10,0,0,0"
-                                            Content="&#xE711;" ToolTip="Remove section" AutomationProperties.Name="Remove section"
-                                            Click="RemoveSection_Click" />
-                                    <Button DockPanel.Dock="Right" Style="{StaticResource RemoveXButton}" Margin="4,0,0,0"
-                                            Foreground="{StaticResource FadedInk}" Content="&#xE8C8;"
-                                            ToolTip="Duplicate section" AutomationProperties.Name="Duplicate section"
-                                            Click="DuplicateSection_Click" />
-                                    <TextBlock Tag="grip" DockPanel.Dock="Left" Text="&#x22EE;&#x22EE;" FontSize="15" Margin="0,0,14,0"
-                                               Foreground="{StaticResource Faint}" Cursor="SizeAll" VerticalAlignment="Center"
-                                               ToolTip="Drag to reorder" />
-                                    <TextBox DockPanel.Dock="Left" Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}"
-                                             Width="76" HorizontalAlignment="Left" Padding="8,5" VerticalContentAlignment="Center"
-                                             FontWeight="SemiBold" Foreground="{StaticResource Candle}"
-                                             AutomationProperties.Name="Section label" />
-                                </DockPanel>
-                                <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" Margin="0,8,0,0"
-                                         AcceptsReturn="True" TextWrapping="Wrap" MinHeight="88" FontSize="15"
-                                         VerticalScrollBarVisibility="Auto"
-                                         AutomationProperties.Name="Section lyrics" />
-                            </StackPanel>
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
-    </DockPanel>
+        <!-- ============ Beacon AI paste page ============ -->
+        <Border x:Name="BeaconAiPanel" Visibility="Collapsed" Background="{StaticResource Ink}" Padding="24,18,24,18">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+                    <Border DockPanel.Dock="Left" Background="{StaticResource InputBg}" BorderBrush="{StaticResource InputBorder}"
+                            BorderThickness="1" CornerRadius="8" Width="40" Height="40" Margin="0,0,14,0">
+                        <TextBlock Text="✦" FontSize="20" Foreground="{StaticResource Candle}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel>
+                        <TextBlock Text="Beacon AI" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Candle}" />
+                        <TextBlock Text="Song lyric formatter" FontSize="12" Foreground="{StaticResource FadedInk}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- What this tool does, in plain words. -->
+                <Border DockPanel.Dock="Top" Background="{StaticResource Panel}" BorderBrush="{StaticResource Border}"
+                        BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="What Beacon AI does" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{StaticResource FadedInk}" Margin="0,0,0,6" />
+                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Parchment}" LineHeight="20">
+                            <Run Text="1. "/><Run Text="Paste a song's lyrics in the box below." />
+                            <LineBreak />
+                            <Run Text="2. "/><Run Text="Beacon AI reads the text and sorts it into sections: Verse, Chorus, Bridge." />
+                            <LineBreak />
+                            <Run Text="3. "/><Run Text="Click Format. The sections are placed in the Song Editor for you to check and edit." />
+                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Faint}" FontSize="12" Margin="0,8,0,0"
+                                   Text="It keeps the words exactly as you paste them. Label any section yourself before saving if the AI gets one wrong." />
+                    </StackPanel>
+                </Border>
+
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                    <Button Content="Back" Click="BeaconAiBack_Click" />
+                    <Button Content="Format" Style="{StaticResource AccentButton}" Click="BeaconAiFormat_Click" Margin="8,0,0,0" />
+                </StackPanel>
+
+                <TextBlock DockPanel.Dock="Top" Text="Lyrics to format" Style="{StaticResource EditorLabel}" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="BeaconAiInputBox" Grid.Column="0" FontSize="15" AcceptsReturn="True"
+                             TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"
+                             Padding="12,10" AutomationProperties.Name="Song lyrics to format" />
+                    <Button Grid.Column="1" Content="Paste" Click="BeaconAiPaste_Click" VerticalAlignment="Top"
+                            Margin="12,0,0,0" Padding="18,10" ToolTip="Paste from the clipboard" />
+                </Grid>
+            </DockPanel>
+        </Border>
+    </Grid>
 </Window>

@@ -104,6 +104,46 @@ public partial class SongEditorDialog : Window
         };
     }
 
+    // ---- Beacon AI paste page ----
+
+    /// <summary>Lyrics from the last Beacon AI paste; kept for when the formatter is connected.</summary>
+    private string _beaconAiText = "";
+
+    private void BeaconAi_Click(object sender, RoutedEventArgs e)
+    {
+        EditorPanel.Visibility = Visibility.Collapsed;
+        BeaconAiPanel.Visibility = Visibility.Visible;
+        BeaconAiInputBox.Focus();
+    }
+
+    private void BeaconAiBack_Click(object sender, RoutedEventArgs e) => CloseBeaconAi();
+
+    private void BeaconAiPaste_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (System.Windows.Clipboard.ContainsText())
+                BeaconAiInputBox.Text = System.Windows.Clipboard.GetText();
+        }
+        catch (System.Runtime.InteropServices.COMException)
+        {
+            // Clipboard is busy with another app; the box keeps what it already has.
+        }
+    }
+
+    private void BeaconAiFormat_Click(object sender, RoutedEventArgs e)
+    {
+        _beaconAiText = BeaconAiInputBox.Text;
+        // The AI formatter is not connected yet. For now Format returns to the song editor.
+        CloseBeaconAi();
+    }
+
+    private void CloseBeaconAi()
+    {
+        BeaconAiPanel.Visibility = Visibility.Collapsed;
+        EditorPanel.Visibility = Visibility.Visible;
+    }
+
     private void AddVerse_Click(object sender, RoutedEventArgs e) => AddSection(NextLabel("V", numberFirst: true));
 
     private void AddChorus_Click(object sender, RoutedEventArgs e) => AddSection(NextLabel("C", numberFirst: false));

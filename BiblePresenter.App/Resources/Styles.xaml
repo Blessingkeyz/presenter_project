@@ -474,6 +474,34 @@
         </Setter>
     </Style>
 
+    <!-- Button that sits in a Pill next to SegmentToggle radios (e.g. Beacon AI) and lights up on hover. -->
+    <Style x:Key="SegmentButton" TargetType="Button">
+        <Setter Property="Padding" Value="16,7" />
+        <Setter Property="Foreground" Value="{StaticResource Candle}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" Background="Transparent" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Candle}" />
+                            <Setter Property="Foreground" Value="#FF1C1815" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource CandleHover}" />
+                            <Setter Property="Foreground" Value="#FF1C1815" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="Pill" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource InputBg}" />
         <Setter Property="CornerRadius" Value="7" />
