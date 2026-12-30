@@ -60,4 +60,7 @@ public sealed class PresentationSettings
 
     /// <summary>Also used for Custom Set items (announcements, etc.) - anything that isn't Scripture. Songs run longer than verses, so the default is higher.</summary>
     public TextStyle Song { get; set; } = new() { MaxSlideChars = 300 };
+
+    /// <summary>Free Groq API key for Beacon AI. Stored only on this PC in settings.json.</summary>
+    public string GroqApiKey { get; set; } = "";
 }

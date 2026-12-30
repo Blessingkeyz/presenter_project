@@ -317,6 +317,25 @@
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
+
+                    <ContentControl Content="Beacon AI (Groq)" ContentTemplate="{StaticResource SectionHeader}" Margin="0,28,0,14" />
+                    <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,12"
+                               Text="Beacon AI formats song lyrics and suggests Bible references. Create a free key at console.groq.com, then paste it here. The key stays on this PC." />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <PasswordBox x:Name="GroqKeyBox" Grid.Column="0" FontSize="13" Padding="10,8"
+                                     Background="{StaticResource InputBg}" Foreground="{StaticResource Parchment}"
+                                     BorderBrush="{StaticResource InputBorder}" BorderThickness="1"
+                                     CaretBrush="{StaticResource Parchment}"
+                                     AutomationProperties.Name="Groq API key" />
+                        <Button Grid.Column="1" Content="Paste" Style="{StaticResource SmallButton}" Margin="8,0,0,0" Click="GroqPaste_Click" />
+                        <Button x:Name="GroqTestButton" Grid.Column="2" Content="Test" Style="{StaticResource SmallButton}" Margin="8,0,0,0" Click="GroqTest_Click" />
+                    </Grid>
+                    <TextBlock x:Name="GroqTestStatus" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
                 </StackPanel>
             </TabItem>
         </TabControl>

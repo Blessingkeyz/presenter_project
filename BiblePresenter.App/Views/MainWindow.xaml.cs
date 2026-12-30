@@ -159,7 +159,7 @@ public partial class MainWindow : Window
         if (_viewModel.SelectedTranslation is not { } translation)
             return;
 
-        var dialog = new BeaconAiBibleDialog(translation) { Owner = this };
+        var dialog = new BeaconAiBibleDialog(translation, _viewModel.GroqApiKey) { Owner = this };
         if (dialog.ShowDialog() != true || string.IsNullOrWhiteSpace(dialog.ResultReference))
             return;
 

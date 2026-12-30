@@ -1,10 +1,12 @@
 using System.Collections.ObjectModel;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using BiblePresenter.App.Models;
+using BiblePresenter.App.Services;
 using BiblePresenter.App.ViewModels;
 using DataObject = System.Windows.DataObject;
 using DragDropEffects = System.Windows.DragDropEffects;
@@ -22,15 +24,18 @@ public partial class SongEditorDialog : Window
 {
     private readonly ObservableCollection<SongSection> _sections = new();
     private readonly SongEditOrigin _origin;
+    private readonly GroqService _groq = new();
+    private readonly string _groqApiKey;
     private SongSection? _pendingDrag;
     private Point _dragStart;
 
     public SongEditResult? Result { get; private set; }
 
-    public SongEditorDialog(SongEditOrigin origin, SetItem song)
+    public SongEditorDialog(SongEditOrigin origin, SetItem song, string groqApiKey = "")
     {
         InitializeComponent();
         _origin = origin;
+        _groqApiKey = groqApiKey;
         Title = origin == SongEditOrigin.NewSong ? "New song" : "Edit song";
 
         TitleBox.Text = song.Title;
@@ -106,8 +111,29 @@ public partial class SongEditorDialog : Window
 
     // ---- Beacon AI paste page ----
 
-    /// <summary>Lyrics from the last Beacon AI paste; kept for when the formatter is connected.</summary>
-    private string _beaconAiText = "";
+    private const string SongFormatSystemPrompt =
+        "You format Christian worship song lyrics for a presentation app. " +
+        "Return only a valid JSON object with this exact shape: " +
+        "{\"title\":\"...\",\"author\":\"...\",\"sections\":[{\"label\":\"V1\",\"text\":\"...\"}]}. " +
+        "Rules: keep the lyric words exactly as given; do not rewrite, add, or remove lyrics. " +
+        "Remove only web page clutter (ads, menu text, 'Read more', 'Lyrics powered by...'). " +
+        "Use labels V1, V2, V3 for verses; C for chorus; C2, C3 only for a different chorus; B for bridge; T for tag; I for intro; O for other. " +
+        "Split a long section into several sections only when it is too long for one slide (around 300 characters). " +
+        "Repeat the chorus in song order each time it appears. " +
+        "If the title or author is not in the text, use an empty string. No words outside the JSON.";
+
+    private sealed class SongFormatResponse
+    {
+        public string? Title { get; set; }
+        public string? Author { get; set; }
+        public List<SongSectionResponse>? Sections { get; set; }
+    }
+
+    private sealed class SongSectionResponse
+    {
+        public string? Label { get; set; }
+        public string? Text { get; set; }
+    }
 
     private void BeaconAi_Click(object sender, RoutedEventArgs e)
     {
@@ -131,11 +157,70 @@ public partial class SongEditorDialog : Window
         }
     }
 
-    private void BeaconAiFormat_Click(object sender, RoutedEventArgs e)
+    private async void BeaconAiFormat_Click(object sender, RoutedEventArgs e)
     {
-        _beaconAiText = BeaconAiInputBox.Text;
-        // The AI formatter is not connected yet. For now Format returns to the song editor.
-        CloseBeaconAi();
+        var lyrics = BeaconAiInputBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(lyrics))
+        {
+            System.Windows.MessageBox.Show("Paste the song lyrics in the box first.", "Beacon AI",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_groqApiKey))
+        {
+            System.Windows.MessageBox.Show("No Groq API key is set. Open Settings, then paste your free Groq API key in the Beacon AI section.",
+                "Beacon AI", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        SetBeaconAiBusy(true);
+        try
+        {
+            var reply = await _groq.CompleteAsync(_groqApiKey, SongFormatSystemPrompt, lyrics);
+            var parsed = JsonSerializer.Deserialize<SongFormatResponse>(GroqService.ExtractJson(reply),
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            var sections = parsed?.Sections?.Where(s => !string.IsNullOrWhiteSpace(s.Text)).ToList();
+            if (sections is null || sections.Count == 0)
+                throw new JsonException("No sections in the reply.");
+
+            if (!string.IsNullOrWhiteSpace(parsed!.Title))
+                TitleBox.Text = parsed.Title.Trim();
+            if (!string.IsNullOrWhiteSpace(parsed.Author))
+                AuthorBox.Text = parsed.Author.Trim();
+
+            _sections.Clear();
+            foreach (var section in sections)
+            {
+                var label = section.Label?.Trim() ?? "";
+                if (label.Length == 0)
+                    label = NextLabel("V", numberFirst: true);
+                _sections.Add(new SongSection(label, section.Text!.Trim()));
+            }
+
+            UpdateSaveEnabled();
+            CloseBeaconAi();
+        }
+        catch (GroqException ex)
+        {
+            System.Windows.MessageBox.Show(ex.Message, "Beacon AI", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        catch (JsonException)
+        {
+            System.Windows.MessageBox.Show("Beacon AI's answer could not be read. Try again.", "Beacon AI",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            SetBeaconAiBusy(false);
+        }
+    }
+
+    private void SetBeaconAiBusy(bool busy)
+    {
+        BeaconAiFormatButton.IsEnabled = !busy;
+        BeaconAiBackButton.IsEnabled = !busy;
+        BeaconAiFormatButton.Content = busy ? "Formatting..." : "Format";
     }
 
     private void CloseBeaconAi()

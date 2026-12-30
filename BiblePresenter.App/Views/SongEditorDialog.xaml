@@ -118,13 +118,13 @@
                             <Run Text="3. "/><Run Text="Click Format. The sections are placed in the Song Editor for you to check and edit." />
                         </TextBlock>
                         <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Faint}" FontSize="12" Margin="0,8,0,0"
-                                   Text="It keeps the words exactly as you paste them. Label any section yourself before saving if the AI gets one wrong." />
+                                   Text="It keeps the words as you paste them. Beacon AI uses Groq, so it needs the internet and a free Groq API key in Settings." />
                     </StackPanel>
                 </Border>
 
                 <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
-                    <Button Content="Back" Click="BeaconAiBack_Click" />
-                    <Button Content="Format" Style="{StaticResource AccentButton}" Click="BeaconAiFormat_Click" Margin="8,0,0,0" />
+                    <Button x:Name="BeaconAiBackButton" Content="Back" Click="BeaconAiBack_Click" />
+                    <Button x:Name="BeaconAiFormatButton" Content="Format" Style="{StaticResource AccentButton}" Click="BeaconAiFormat_Click" Margin="8,0,0,0" />
                 </StackPanel>
 
                 <TextBlock DockPanel.Dock="Top" Text="Lyrics to format" Style="{StaticResource EditorLabel}" />

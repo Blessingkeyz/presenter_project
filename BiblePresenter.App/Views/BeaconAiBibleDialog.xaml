@@ -38,7 +38,7 @@
                     <Run Text="3. "/><Run Text="Click Use in search beside a verse. It goes into the search bar and is ready to present." />
                 </TextBlock>
                 <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Faint}" FontSize="12" Margin="0,8,0,0"
-                           Text="Preview: Beacon AI is not connected yet. For now, search uses normal keyword and reference matches." />
+                           Text="Beacon AI uses Groq. It needs the internet and a free Groq API key in Settings. Verses are shown from the selected translation." />
             </StackPanel>
         </Border>
 
@@ -54,12 +54,12 @@
             </Grid.ColumnDefinitions>
             <TextBox x:Name="QueryBox" Grid.Column="0" FontSize="16" Padding="10,10" VerticalContentAlignment="Center"
                      KeyDown="QueryBox_KeyDown" AutomationProperties.Name="Describe the verse to find" />
-            <Button Grid.Column="1" Content="Search" Style="{StaticResource AccentButton}" Click="Search_Click"
+            <Button x:Name="SearchButton" Grid.Column="1" Content="Search" Style="{StaticResource AccentButton}" Click="Search_Click"
                     Margin="8,0,0,0" Padding="18,10" />
         </Grid>
 
         <TextBlock x:Name="HintText" DockPanel.Dock="Top" Style="{StaticResource Caption}" FontStyle="Italic"
-                   Margin="0,0,0,8" Text="Type a topic, a memory, or a reference. Then click Search." />
+                   TextWrapping="Wrap" Margin="0,0,0,8" Text="Type a topic, a memory, or a reference. Then click Search." />
 
         <ListBox x:Name="ResultsList" HorizontalContentAlignment="Stretch">
             <ListBox.ItemTemplate>
@@ -71,7 +71,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center">
                             <TextBlock Text="{Binding Reference}" FontWeight="SemiBold" Foreground="{StaticResource Candle}" />
-                            <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Margin="0,3,0,0" Foreground="{StaticResource FadedInk}" />
+                            <TextBlock Text="{Binding Preview}" TextWrapping="Wrap" Margin="0,3,0,0" Foreground="{StaticResource FadedInk}" />
                         </StackPanel>
                         <Button Grid.Column="1" Content="Use in search" VerticalAlignment="Center" Margin="14,0,0,0"
                                 Click="UseVerse_Click" ToolTip="Put this reference in the search bar" />

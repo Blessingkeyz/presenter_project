@@ -23,6 +23,10 @@ public sealed class MainViewModel : ObservableObject
     private readonly SettingsStore _settingsStore;
     private readonly SetXmlStore _setStore;
     private readonly SongLibraryService _songLibrary;
+    private string _groqApiKey = "";
+
+    /// <summary>Groq API key from Settings, used by Beacon AI in the song and Bible dialogs.</summary>
+    public string GroqApiKey => _groqApiKey;
 
     /// <summary>Sits as the last row in the Translation dropdown, styled like any other entry; selecting it triggers Import instead of a real translation switch - see MainWindow's SelectionChanged handler.</summary>
     public static readonly Translation ImportTranslationSentinel = new()
@@ -545,6 +549,7 @@ public sealed class MainViewModel : ObservableObject
         EditPreviewedSongCommand = new RelayCommand(EditPreviewedSong, () => PreviewedSong is not null);
 
         var settings = _settingsStore.Load();
+        _groqApiKey = settings.GroqApiKey ?? "";
         _scriptureStyle = settings.Scripture;
         ScriptureSlideSplitter.MaxSlideChars = _scriptureStyle.MaxSlideChars;
         _songStyle = settings.Song;
@@ -1244,7 +1249,7 @@ public sealed class MainViewModel : ObservableObject
 
     private void CreateSong()
     {
-        var dialog = new Views.SongEditorDialog(SongEditOrigin.NewSong, new SetItem { Type = SetItemType.Song })
+        var dialog = new Views.SongEditorDialog(SongEditOrigin.NewSong, new SetItem { Type = SetItemType.Song }, _groqApiKey)
         {
             Owner = System.Windows.Application.Current.MainWindow
         };
@@ -1274,7 +1279,7 @@ public sealed class MainViewModel : ObservableObject
 
     private void EditSong(SongEditOrigin origin, SetItem song, SetItem? setItem)
     {
-        var dialog = new Views.SongEditorDialog(origin, song)
+        var dialog = new Views.SongEditorDialog(origin, song, _groqApiKey)
         {
             Owner = System.Windows.Application.Current.MainWindow
         };
@@ -1507,7 +1512,7 @@ public sealed class MainViewModel : ObservableObject
 
     private void OpenSettings()
     {
-        var dialog = new Views.SettingsWindow(_scriptureStyle, _songStyle, Backgrounds, _mediaService, Screens, SelectedScreen)
+        var dialog = new Views.SettingsWindow(_scriptureStyle, _songStyle, Backgrounds, _mediaService, Screens, SelectedScreen, _groqApiKey)
         {
             Owner = System.Windows.Application.Current.MainWindow
         };
@@ -1517,9 +1522,10 @@ public sealed class MainViewModel : ObservableObject
 
         _scriptureStyle = dialog.ResultScripture;
         _songStyle = dialog.ResultSong;
+        _groqApiKey = dialog.ResultGroqApiKey;
         try
         {
-            _settingsStore.Save(new PresentationSettings { Scripture = _scriptureStyle, Song = _songStyle });
+            _settingsStore.Save(new PresentationSettings { Scripture = _scriptureStyle, Song = _songStyle, GroqApiKey = _groqApiKey });
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
